@@ -1,0 +1,14 @@
+[project]
+name = "flood-risk"
+version = "1.0.0"
+description = "Project 5: spatial assessment of flood hazard in selected Lower Silesian municipalities"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
