@@ -1,9 +1,0 @@
-﻿scenariusz,JPT_KOD_JE,JPT_NAZWA_,typ_gminy,gmina_etykieta,pow_gminy_km2,pow_zagrozona_km2,pow_zagrozona_ha,udzial_proc,ranga_powierzchnia,ranga_udzial,zmiana_pozycji,abs_zmiana_pozycji
-1% (raz na 100 lat),0215042,Oława,gm. wiejska,Oława (gm. wiejska),234.3509,47.6782,4767.8192,20.3448,1,1,0,0
-1% (raz na 100 lat),0215033,Jelcz-Laskowice,gm. miejsko-wiejska,Jelcz-Laskowice (gm. miejsko-wiejska),167.4531,13.2136,1321.3577,7.8909,2,4,-2,2
-1% (raz na 100 lat),0223012,Czernica,gm. wiejska,Czernica (gm. wiejska),83.5638,9.688,968.7977,11.5935,3,2,1,1
-1% (raz na 100 lat),0215011,Oława,gm. miejska,Oława (gm. miejska),27.3347,2.7084,270.8424,9.9084,4,3,1,1
-10% (raz na 10 lat),0215042,Oława,gm. wiejska,Oława (gm. wiejska),234.3509,15.4992,1549.9218,6.6137,1,3,-2,2
-10% (raz na 10 lat),0223012,Czernica,gm. wiejska,Czernica (gm. wiejska),83.5638,8.5964,859.6449,10.2873,2,1,1,1
-10% (raz na 10 lat),0215033,Jelcz-Laskowice,gm. miejsko-wiejska,Jelcz-Laskowice (gm. miejsko-wiejska),167.4531,8.0012,800.1187,4.7782,3,4,-1,1
-10% (raz na 10 lat),0215011,Oława,gm. miejska,Oława (gm. miejska),27.3347,2.4123,241.2321,8.8251,4,2,2,2
