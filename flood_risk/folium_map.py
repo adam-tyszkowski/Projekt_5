@@ -9,7 +9,9 @@ from functools import cached_property
 import folium
 import geopandas as gpd
 import matplotlib.pyplot as plt
+from branca.element import MacroElement
 from folium.plugins import Fullscreen
+from jinja2 import Template
 from PIL import Image
 
 from .analysis import AnalysisResults
@@ -240,9 +242,33 @@ def build_map(
             name=f"Wybrana gmina: {selected['label'].iloc[0]}",
             style_function=lambda _: SELECTED_STYLE,
         ).add_to(fmap)
-        fmap.fit_bounds(layers.bounds(selected))
-    else:
-        fmap.fit_bounds(layers.bounds())
+    bounds = layers.bounds(selected) if not selected.empty else layers.bounds()
+    fmap.fit_bounds(bounds)
+    FitWhenVisible(bounds).add_to(fmap)
 
     folium.LayerControl(collapsed=False).add_to(fmap)
     return fmap
+
+
+class FitWhenVisible(MacroElement):
+    _template = Template("""
+        {% macro script(this, kwargs) %}
+        (function (map, bounds) {
+            const container = map.getContainer();
+            let fitted = container.clientWidth > 0 && container.clientHeight > 0;
+            new ResizeObserver(() => {
+                if (container.clientWidth === 0 || container.clientHeight === 0) return;
+                map.invalidateSize();
+                if (!fitted) {
+                    map.fitBounds(bounds);
+                    fitted = true;
+                }
+            }).observe(container);
+        })({{ this._parent.get_name() }}, {{ this.bounds|tojson }});
+        {% endmacro %}
+    """)
+
+    def __init__(self, bounds: list[list[float]]):
+        super().__init__()
+        self._name = "FitWhenVisible"
+        self.bounds = bounds

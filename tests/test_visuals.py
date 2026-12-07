@@ -42,6 +42,12 @@ def test_map_with_scenarios_and_municipality_popups(results):
     assert html.count("vega-lite") >= 2
 
 
+def test_map_refits_when_first_shown_in_hidden_tab(results):
+    html = render(results, municipality="0215042")
+    assert "new ResizeObserver" in html
+    assert html.count(".fitBounds(") == 2
+
+
 def test_animation_frames_are_aligned_with_map_bounds(results):
     gif = Image.open(io.BytesIO(base64.b64decode(MapLayers(results).animation_gif.split(",")[1])))
     gif.seek(gif.n_frames - 1)
