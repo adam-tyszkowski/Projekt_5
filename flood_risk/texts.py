@@ -4,20 +4,21 @@ from .analysis import AnalysisResults, largest_rank_shifts
 from .config import LARGER, SCENARIOS_BY_CODE, SMALLER
 
 MAP_LIMITATIONS = """\
-1. **Probabilistic, not event-based.** Flood hazard maps (MZP, PGW Wody Polskie, ISOK project,
-   Floods Directive 2007/60/EC) show scenarios of exceeding maximum flows (Q10% – once in 10 years,
-   Q1% – once in 100 years), not a simulation of a specific past or upcoming flood wave.
-2. **Hydraulic model assumptions (1D/2D).** Extents were computed for idealised hydrographs, assumed
-   channel and floodplain roughness, intact levees and unobstructed bridges. A real flood depends on
-   ice or debris jams, scouring, polder operation and levee failures or overtopping.
-3. **No current hydrometeorological data.** The maps are static (updated every 6 years) and ignore
-   current water levels, soil saturation, rainfall, snowmelt and reservoir operation.
-4. **Limited flood sources.** The layers cover only modelled rivers (here: the Odra, Oława and Widawa);
-   they omit pluvial flooding, surface runoff, sewer overload and rising groundwater.
-5. **Terrain and land use age.** The model uses the elevation model from the time of mapping and does
-   not reflect later embankments, buildings or levee upgrades.
-6. **Planning tool, not an operational forecast.** The maps support spatial planning and risk
-   management; current warnings come from IMGW-PIB forecasts and crisis management centres.
+1. **Scenariusz probabilistyczny, a nie konkretne zdarzenie.** Mapy zagrożenia powodziowego (MZP, PGW Wody
+   Polskie, projekt ISOK, dyrektywa powodziowa 2007/60/WE) pokazują scenariusze przekroczenia przepływów
+   maksymalnych (Q10% – raz na 10 lat, Q1% – raz na 100 lat), a nie symulację konkretnej, minionej lub
+   nadchodzącej fali powodziowej.
+2. **Założenia modelu hydraulicznego (1D/2D).** Zasięgi wyznaczono dla wyidealizowanych hydrogramów, przyjętej
+   szorstkości koryta i terenów zalewowych, szczelnych wałów i drożnych mostów. Przebieg rzeczywistej powodzi
+   zależy od zatorów lodowych i z rumoszu, erozji, pracy polderów oraz przerwania lub przelania wałów.
+3. **Brak bieżących danych hydrometeorologicznych.** Mapy są statyczne (aktualizowane co 6 lat) i nie
+   uwzględniają aktualnych stanów wód, nasycenia gleby, opadów, roztopów ani pracy zbiorników retencyjnych.
+4. **Ograniczone źródła zagrożenia.** Warstwy obejmują tylko modelowane rzeki (tu: Odrę, Oławę i Widawę);
+   pomijają podtopienia opadowe, spływ powierzchniowy, przeciążenie kanalizacji i podniesienie wód gruntowych.
+5. **Aktualność rzeźby terenu i zagospodarowania.** Model korzysta z numerycznego modelu terenu z okresu
+   opracowania map i nie odzwierciedla późniejszych nasypów, zabudowy ani modernizacji wałów.
+6. **Narzędzie planistyczne, a nie prognoza operacyjna.** Mapy służą planowaniu przestrzennemu i zarządzaniu
+   ryzykiem; bieżące ostrzeżenia wydają IMGW-PIB oraz centra zarządzania kryzysowego.
 """
 
 
@@ -28,22 +29,22 @@ def conclusions(results: AnalysisResults, code: str = LARGER.code) -> list[str]:
     top_share = table.loc[table["hazard_share_pct"].idxmax()]
     shifts = largest_rank_shifts(table)
     if shifts.empty:
-        shift_text = "Both rankings order the municipalities identically."
+        shift_text = "Kolejność gmin w obu rankingach jest taka sama."
     else:
         shift_text = (
-            f"The largest shift between the rankings ({shifts['abs_rank_shift'].iloc[0]} positions) "
-            f"concerns: {', '.join(shifts['label'])}."
+            f"Największa zmiana pozycji między rankingami ({shifts['abs_rank_shift'].iloc[0]} poz.) "
+            f"dotyczy: {', '.join(shifts['label'])}."
         )
     leader = results.increase.iloc[0]
     return [
-        f"**Absolute area vs relative exposure.** In the {scenario.name} scenario the largest hazard "
-        f"area is in {top_area.label} ({top_area.hazard_km2:.2f} km²) and the highest share in "
+        f"**Powierzchnia bezwzględna a ekspozycja względna.** W scenariuszu {scenario.name} największą "
+        f"powierzchnię zagrożoną ma {top_area.label} ({top_area.hazard_km2:.2f} km²), a najwyższy udział – "
         f"{top_share.label} ({top_share.hazard_share_pct:.2f}%). {shift_text}",
-        f"**Sharp increase between scenarios.** Moving from {SMALLER.short_name} to {LARGER.short_name} "
-        f"extends the hazard area by {results.increase['increase_km2'].sum():.2f} km²; "
-        f"{leader.share_of_total_increase_pct:.0f}% of the increase falls in {leader.label} – land "
-        "flooded only by the 100-year flood.",
-        "**Limits of extent alone.** `dissolve()` merges fragmented polygons without changing the total "
-        "area, but flood extent treats fields, forests and buildings equally – a full risk assessment "
-        "needs population and critical infrastructure data.",
+        f"**Wyraźny przyrost między scenariuszami.** Przejście ze scenariusza {SMALLER.short_name} do "
+        f"{LARGER.short_name} zwiększa powierzchnię zagrożoną o "
+        f"{results.increase['increase_km2'].sum():.2f} km²; {leader.share_of_total_increase_pct:.0f}% "
+        f"przyrostu przypada na {leader.label} – to tereny zalewane dopiero przy wodzie stuletniej.",
+        "**Ograniczenia samego zasięgu.** `dissolve()` scala rozdrobnione poligony bez zmiany łącznej "
+        "powierzchni, ale sam zasięg zalewu traktuje jednakowo pola, lasy i zabudowę – pełna ocena ryzyka "
+        "wymaga danych o ludności i infrastrukturze krytycznej.",
     ]

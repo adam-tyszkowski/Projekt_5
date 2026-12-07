@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from flood_risk.analysis import run_analysis
-from flood_risk.config import MUNICIPALITY_CODES, STUDY_AREA_GPKG
+from flood_risk.config import LARGER, MUNICIPALITY_CODES, SMALLER, STUDY_AREA_GPKG
 from flood_risk.data import load_study_area
 
 pytestmark = pytest.mark.skipif(not STUDY_AREA_GPKG.exists(), reason="data/study_area.gpkg is missing")
@@ -24,8 +24,8 @@ def test_study_area(real_results):
 
 def test_scenario_extent(real_results):
     extent = real_results.coverage.set_index("scenario")["extent_km2"]
-    assert extent["10% (once in 10 years)"] == pytest.approx(34.5092, abs=1e-4)
-    assert extent["1% (once in 100 years)"] == pytest.approx(73.2882, abs=1e-4)
+    assert extent[SMALLER.name] == pytest.approx(34.5092, abs=1e-4)
+    assert extent[LARGER.name] == pytest.approx(73.2882, abs=1e-4)
 
 
 def test_municipality_totals_equal_scenario_extent(real_results):
@@ -50,6 +50,6 @@ def test_difference_and_increase(real_results):
 
 def test_dissolve(real_results):
     counts = real_results.dissolve.set_index(["scenario", "stage"])["geometry_count"]
-    assert counts["10% (once in 10 years)", "2_exploded_polygons"] == 33
-    assert counts["10% (once in 10 years)", "4_dissolved_exploded"] == 32
-    assert counts["1% (once in 100 years)", "5_dissolved_by_river"] == 3
+    assert counts[SMALLER.name, "2_exploded_polygons"] == 33
+    assert counts[SMALLER.name, "4_dissolved_exploded"] == 32
+    assert counts[LARGER.name, "5_dissolved_by_river"] == 3

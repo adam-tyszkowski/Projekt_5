@@ -43,7 +43,7 @@ def _label_municipalities(ax, municipalities: gpd.GeoDataFrame, texts=None, colo
 
 
 def _percent(value: float) -> str:
-    return "n/a" if math.isnan(value) else f"{value:+.1f}%"
+    return "n/d" if math.isnan(value) else f"{value:+.1f}%"
 
 
 def _label_bars(ax, bars, texts, offset: float) -> None:
@@ -63,7 +63,7 @@ def coverage_map(results: AnalysisResults, code: str = LARGER.code) -> Figure:
     results.municipalities.plot(ax=ax, facecolor="#f8f9fa", edgecolor="black", linewidth=1)
     results.study_area.hazard_zones[code].plot(ax=ax, color=scenario.color, alpha=0.7)
     _label_municipalities(ax, results.municipalities)
-    ax.set_title(f"Flood hazard extent – {scenario.name} scenario")
+    ax.set_title(f"Zasięg zagrożenia powodziowego – scenariusz {scenario.name}")
     ax.set_axis_off()
     return fig
 
@@ -74,14 +74,14 @@ def scenario_comparison_chart(results: AnalysisResults) -> Figure:
     bars = ax.bar(table["scenario"], table["extent_km2"], color=[s.color for s in SCENARIOS])
     for bar, (_, row) in zip(bars, table.iterrows(), strict=True):
         ax.annotate(
-            f"{row['extent_km2']:.1f} km²\n({row['share_of_area_pct']:.1f}% of the area)",
+            f"{row['extent_km2']:.1f} km²\n({row['share_of_area_pct']:.1f}% obszaru)",
             (bar.get_x() + bar.get_width() / 2, bar.get_height()),
             ha="center",
             va="bottom",
         )
     ax.set_ylim(0, table["extent_km2"].max() * 1.2)
-    ax.set_ylabel("Hazard area [km²]")
-    ax.set_title("Comparison of flood hazard scenarios")
+    ax.set_ylabel("Powierzchnia zagrożona [km²]")
+    ax.set_title("Porównanie scenariuszy zagrożenia powodziowego")
     return fig
 
 
@@ -101,8 +101,8 @@ def ranking_chart(results: AnalysisResults, code: str, highlighted: str | None =
         offset=largest * 0.02,
     )
     ax.set_xlim(0, largest * 1.65)
-    ax.set_xlabel("Hazard area [km²]")
-    ax.set_title(f"Municipality ranking – {SCENARIOS_BY_CODE[code].name}")
+    ax.set_xlabel("Powierzchnia zagrożona [km²]")
+    ax.set_title(f"Ranking gmin – {SCENARIOS_BY_CODE[code].name}")
     ax.grid(axis="x", linestyle="--", alpha=0.5)
     return fig
 
@@ -119,15 +119,15 @@ def rankings_chart(results: AnalysisResults) -> Figure:
             bars,
             [
                 f"#{row.rank_share} {row.hazard_share_pct:.2f}% "
-                + (f"({row.rank_shift:+d} pos.)" if row.rank_shift else "(no change)")
+                + (f"({row.rank_shift:+d} poz.)" if row.rank_shift else "(bez zmian)")
                 for row in table.itertuples()
             ],
             offset=largest * 0.02,
         )
         ax_share.set_xlim(0, largest * 1.5)
-        ax_share.set_xlabel("Share of municipality area [%]")
-        ax_share.set_title(f"Ranking by share – {scenario.name}")
-    fig.suptitle("Municipality rankings: absolute area vs percentage share", fontweight="bold")
+        ax_share.set_xlabel("Udział w powierzchni gminy [%]")
+        ax_share.set_title(f"Ranking wg udziału – {scenario.name}")
+    fig.suptitle("Rankingi gmin: powierzchnia bezwzględna a udział procentowy", fontweight="bold")
     return fig
 
 
@@ -142,7 +142,7 @@ def share_choropleth(results: AnalysisResults, code: str, highlighted: str | Non
         legend=True,
         edgecolor="black",
         linewidth=0.9,
-        legend_kwds={"label": "Hazard share of municipality area [%]"},
+        legend_kwds={"label": "Udział powierzchni zagrożonej w gminie [%]"},
         ax=ax,
     )
     if highlighted is not None:
@@ -157,7 +157,7 @@ def share_choropleth(results: AnalysisResults, code: str, highlighted: str | Non
         texts=[f"{_two_line(row.label)}\n{row.hazard_share_pct:.1f}%" for row in municipalities.itertuples()],
         colors=[("white", "#081d58") if is_dark else ("#111111", "white") for is_dark in dark],
     )
-    ax.set_title(f"Hazard share – {SCENARIOS_BY_CODE[code].name}")
+    ax.set_title(f"Udział powierzchni zagrożonej – {SCENARIOS_BY_CODE[code].name}")
     ax.set_axis_off()
     return fig
 
@@ -172,12 +172,12 @@ def difference_and_increase_chart(results: AnalysisResults) -> Figure:
     _label_municipalities(ax_map, results.municipalities)
     ax_map.legend(
         handles=[
-            mpatches.Patch(color=SMALLER.color, label=f"Extent {SMALLER.name}"),
-            mpatches.Patch(color=DIFFERENCE_COLOR, label=f"Only {LARGER.name}"),
+            mpatches.Patch(color=SMALLER.color, label=f"Zasięg {SMALLER.name}"),
+            mpatches.Patch(color=DIFFERENCE_COLOR, label=f"Wyłącznie {LARGER.name}"),
         ],
         loc="lower left",
     )
-    ax_map.set_title(f"Areas only in the {LARGER.short_name} scenario")
+    ax_map.set_title(f"Obszary występujące wyłącznie w scenariuszu {LARGER.short_name}")
     ax_map.set_axis_off()
 
     increase = results.increase.sort_values("increase_km2")
@@ -194,8 +194,8 @@ def difference_and_increase_chart(results: AnalysisResults) -> Figure:
         offset=largest * 0.02,
     )
     ax_bar.set_xlim(0, largest * 1.6)
-    ax_bar.set_xlabel("Increase in hazard area [km²]")
-    ax_bar.set_title(f"Hazard increase: {SMALLER.short_name} → {LARGER.short_name}")
+    ax_bar.set_xlabel("Przyrost powierzchni zagrożonej [km²]")
+    ax_bar.set_title(f"Przyrost zagrożenia: {SMALLER.short_name} → {LARGER.short_name}")
     return fig
 
 
@@ -209,8 +209,8 @@ def dissolve_chart(results: AnalysisResults) -> Figure:
         bars = ax.bar(positions, table[scenario.name], width=width, color=scenario.color, label=scenario.name)
         ax.bar_label(bars, fontsize=9)
     ax.set_xticks(range(len(stages)), [DISSOLVE_STAGES[stage] for stage in stages], fontsize=9)
-    ax.set_ylabel("Number of geometries")
-    ax.set_title("Number of geometries before and after dissolve()")
+    ax.set_ylabel("Liczba geometrii")
+    ax.set_title("Liczba geometrii przed i po dissolve()")
     ax.legend()
     return fig
 

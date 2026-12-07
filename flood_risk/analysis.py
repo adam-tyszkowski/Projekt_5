@@ -124,13 +124,13 @@ def increase_by_municipality(
 
 
 DISSOLVE_STAGES = {
-    "1_clipped_records": "Before dissolve\n(records)",
-    "2_exploded_polygons": "Before dissolve\n(exploded)",
-    "3_dissolved_whole": "After dissolve\n(whole)",
-    "4_dissolved_exploded": "After dissolve + explode\n(connected parts)",
-    "5_dissolved_by_river": "After dissolve\n(by river)",
-    "6_overlay_fragments": "Overlay with municipalities\n(fragments)",
-    "7_overlay_by_municipality": "Overlay with municipalities\n(dissolved)",
+    "1_clipped_records": "Przed dissolve\n(rekordy)",
+    "2_exploded_polygons": "Przed dissolve\n(po explode)",
+    "3_dissolved_whole": "Po dissolve\n(całość)",
+    "4_dissolved_exploded": "Po dissolve + explode\n(spójne części)",
+    "5_dissolved_by_river": "Po dissolve\n(wg rzeki)",
+    "6_overlay_fragments": "Overlay z gminami\n(fragmenty)",
+    "7_overlay_by_municipality": "Overlay z gminami\n(scalone)",
 }
 
 
@@ -208,7 +208,7 @@ def run_analysis(area: StudyArea) -> AnalysisResults:
     difference = scenario_difference(
         zones[LARGER.code],
         zones[SMALLER.code],
-        description=f"Only in {LARGER.short_name} ({LARGER.short_name} minus {SMALLER.short_name})",
+        description=f"Wyłącznie {LARGER.short_name} ({LARGER.short_name} minus {SMALLER.short_name})",
     )
 
     dissolve_tables, dissolve_layers = [], {}

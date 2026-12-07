@@ -9,7 +9,7 @@ import pytest
 from PIL import Image
 
 from flood_risk.charts import save_charts
-from flood_risk.config import PROJECT_DIR, STUDY_AREA_GPKG
+from flood_risk.config import LARGER, PROJECT_DIR, SCENARIOS, SMALLER, STUDY_AREA_GPKG
 from flood_risk.folium_map import MapLayers, build_map
 
 
@@ -29,16 +29,16 @@ def test_save_charts_writes_png_files(results, tmp_path):
 
 def test_map_with_selected_municipality_difference_and_animation(results):
     html = render(results, municipality="0000022", show_difference=True, animation=True)
-    assert layer_name("Selected municipality: B (rural)") in html
-    assert layer_name("Areas only in the 1% scenario") in html
+    assert layer_name("Wybrana gmina: B (gm. wiejska)") in html
+    assert layer_name(f"Obszary wyłącznie w scenariuszu {LARGER.short_name}") in html
     assert "data:image/gif;base64," in html
-    assert layer_name("Hazard extent 10% (once in 10 years)") not in html
+    assert layer_name(f"Zasięg zagrożenia {SMALLER.name}") not in html
 
 
 def test_map_with_scenarios_and_municipality_popups(results):
     html = render(results)
-    assert layer_name("Hazard extent 10% (once in 10 years)") in html
-    assert layer_name("Hazard extent 1% (once in 100 years)") in html
+    for scenario in SCENARIOS:
+        assert layer_name(f"Zasięg zagrożenia {scenario.name}") in html
     assert html.count("vega-lite") >= 2
 
 

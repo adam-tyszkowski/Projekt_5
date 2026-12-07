@@ -44,7 +44,7 @@ def describe_municipalities(municipalities: gpd.GeoDataFrame) -> gpd.GeoDataFram
     result = municipalities.copy()
     result["teryt"] = result["JPT_KOD_JE"].astype(str).str.strip().str.zfill(7)
     result["name"] = result["JPT_NAZWA_"].astype(str)
-    result["type"] = result["teryt"].str[-1].map(MUNICIPALITY_TYPES).fillna("other")
+    result["type"] = result["teryt"].str[-1].map(MUNICIPALITY_TYPES).fillna("inna")
     result["label"] = result["name"] + " (" + result["type"] + ")"
     result["area_km2"] = result.geometry.area / M2_PER_KM2
     return result.sort_values("teryt").reset_index(drop=True)

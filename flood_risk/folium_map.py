@@ -18,9 +18,9 @@ from .config import DIFFERENCE_COLOR, LARGER, SCENARIOS, SMALLER, WEB_CRS, WEB_M
 SIMPLIFY_TOLERANCE_M = 25
 
 ESRI_BASEMAPS = {
-    "Esri Topographic": "World_Topo_Map",
-    "Esri Light Gray": "Canvas/World_Light_Gray_Base",
-    "Esri Imagery": "World_Imagery",
+    "Esri – mapa topograficzna": "World_Topo_Map",
+    "Esri – jasny podkład": "Canvas/World_Light_Gray_Base",
+    "Esri – zdjęcia satelitarne": "World_Imagery",
 }
 
 ZONE_STYLES = {
@@ -116,11 +116,16 @@ def _base_map(layers: MapLayers, margin: PanMargin) -> folium.Map:
         max_lon=maxx + pad_lon,
         tiles=None,
     )
-    Fullscreen(position="topright", force_separate_button=True).add_to(fmap)
+    Fullscreen(
+        position="topright",
+        title="Pełny ekran",
+        title_cancel="Zamknij pełny ekran",
+        force_separate_button=True,
+    ).add_to(fmap)
     for i, (name, service) in enumerate(ESRI_BASEMAPS.items()):
         folium.TileLayer(
             tiles=f"https://server.arcgisonline.com/ArcGIS/rest/services/{service}/MapServer/tile/{{z}}/{{y}}/{{x}}",
-            attr="Tiles &copy; Esri",
+            attr="Podkład &copy; Esri",
             name=name,
             overlay=False,
             show=i == 0,
@@ -133,8 +138,8 @@ def _vega_chart(label: str, row) -> dict:
         "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
         "title": {
             "text": label,
-            "subtitle": f"Municipality area: {row.area_km2:.1f} km² | "
-            f"Increase {SMALLER.short_name}→{LARGER.short_name}: {row.increase_km2:+.2f} km²",
+            "subtitle": f"Powierzchnia gminy: {row.area_km2:.1f} km² | "
+            f"Przyrost {SMALLER.short_name}→{LARGER.short_name}: {row.increase_km2:+.2f} km²",
             "fontSize": 12,
         },
         "width": 250,
@@ -142,21 +147,25 @@ def _vega_chart(label: str, row) -> dict:
         "data": {
             "values": [
                 {
-                    "Scenario": scenario.name,
-                    "Area_km2": round(getattr(row, f"hazard_{scenario.code}_km2"), 2),
-                    "Share_pct": round(getattr(row, f"share_{scenario.code}_pct"), 2),
+                    "Scenariusz": scenario.name,
+                    "Powierzchnia_km2": round(getattr(row, f"hazard_{scenario.code}_km2"), 2),
+                    "Udzial_proc": round(getattr(row, f"share_{scenario.code}_pct"), 2),
                 }
                 for scenario in SCENARIOS
             ]
         },
         "mark": {"type": "bar", "cornerRadiusEnd": 3, "color": "#1f4e78"},
         "encoding": {
-            "y": {"field": "Scenario", "type": "nominal", "sort": None, "title": None},
-            "x": {"field": "Area_km2", "type": "quantitative", "title": "Hazard area [km²]"},
+            "y": {"field": "Scenariusz", "type": "nominal", "sort": None, "title": None},
+            "x": {
+                "field": "Powierzchnia_km2",
+                "type": "quantitative",
+                "title": "Powierzchnia zagrożona [km²]",
+            },
             "tooltip": [
-                {"field": "Scenario", "type": "nominal"},
-                {"field": "Area_km2", "type": "quantitative", "title": "Area [km²]"},
-                {"field": "Share_pct", "type": "quantitative", "title": "Share of municipality [%]"},
+                {"field": "Scenariusz", "type": "nominal", "title": "Scenariusz"},
+                {"field": "Powierzchnia_km2", "type": "quantitative", "title": "Powierzchnia [km²]"},
+                {"field": "Udzial_proc", "type": "quantitative", "title": "Udział w gminie [%]"},
             ],
         },
     }
@@ -164,17 +173,17 @@ def _vega_chart(label: str, row) -> dict:
 
 def _add_municipalities(fmap: folium.Map, layers: MapLayers) -> None:
     increase = layers.results.increase.set_index("teryt")
-    group = folium.FeatureGroup(name="Municipality boundaries (click for a chart)", show=True)
+    group = folium.FeatureGroup(name="Granice gmin (kliknij, aby zobaczyć wykres)", show=True)
     for teryt, municipality in layers.municipalities.set_index("teryt").iterrows():
         row = increase.loc[teryt]
         tooltip = (
-            f"<b>{municipality.label}</b><br>Municipality area: {municipality.area_km2:.2f} km²<br>"
+            f"<b>{municipality.label}</b><br>Powierzchnia gminy: {municipality.area_km2:.2f} km²<br>"
             + "".join(
-                f"Hazard {s.short_name}: {row[f'hazard_{s.code}_km2']:.2f} km² "
+                f"Zagrożenie {s.short_name}: {row[f'hazard_{s.code}_km2']:.2f} km² "
                 f"({row[f'share_{s.code}_pct']:.1f}%)<br>"
                 for s in SCENARIOS
             )
-            + "<i>Click to open the chart</i>"
+            + "<i>Kliknij, aby otworzyć wykres</i>"
         )
         popup = folium.Popup(max_width=410)
         folium.VegaLite(_vega_chart(municipality.label, row), width=370, height=160).add_to(popup)
@@ -204,21 +213,21 @@ def build_map(
         if scenario.code in scenarios and not animation:
             folium.GeoJson(
                 layers.zones[scenario.code].to_json(),
-                name=f"Hazard extent {scenario.name}",
+                name=f"Zasięg zagrożenia {scenario.name}",
                 style_function=lambda _, style=ZONE_STYLES[scenario.code]: style,
             ).add_to(fmap)
     if animation:
         folium.raster_layers.ImageOverlay(
             image=layers.animation_gif,
             bounds=layers.bounds(),
-            name=f"Flood growth animation {SMALLER.short_name} → {LARGER.short_name}",
+            name=f"Animacja narastania zalewu {SMALLER.short_name} → {LARGER.short_name}",
             opacity=0.75,
             interactive=False,
         ).add_to(fmap)
     if show_difference:
         folium.GeoJson(
             layers.difference.to_json(),
-            name=f"Areas only in the {LARGER.short_name} scenario",
+            name=f"Obszary wyłącznie w scenariuszu {LARGER.short_name}",
             style_function=lambda _: DIFFERENCE_STYLE,
         ).add_to(fmap)
 
@@ -228,7 +237,7 @@ def build_map(
     if not selected.empty:
         folium.GeoJson(
             selected.to_json(),
-            name=f"Selected municipality: {selected['label'].iloc[0]}",
+            name=f"Wybrana gmina: {selected['label'].iloc[0]}",
             style_function=lambda _: SELECTED_STYLE,
         ).add_to(fmap)
         fmap.fit_bounds(layers.bounds(selected))

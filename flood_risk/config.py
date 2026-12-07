@@ -17,7 +17,7 @@ WEB_MERCATOR_CRS = 3857
 M2_PER_KM2 = 1e6
 
 MUNICIPALITY_CODES: tuple[str, ...] = ("0215011", "0215033", "0215042", "0223012")
-MUNICIPALITY_TYPES = {"1": "urban", "2": "rural", "3": "urban-rural"}
+MUNICIPALITY_TYPES = {"1": "gm. miejska", "2": "gm. wiejska", "3": "gm. miejsko-wiejska"}
 
 
 @dataclass(frozen=True)
@@ -36,14 +36,14 @@ class Scenario:
 SCENARIOS: tuple[Scenario, ...] = (
     Scenario(
         code="10",
-        name="10% (once in 10 years)",
+        name="10% (raz na 10 lat)",
         color="#1d3557",
         archive=PROJECT_DIR / "OZP_10.zip",
         shapefile="OZP_10/obszar_zagrozenia_pow_rzeki_10.shp",
     ),
     Scenario(
         code="1",
-        name="1% (once in 100 years)",
+        name="1% (raz na 100 lat)",
         color="#2b8cbe",
         archive=PROJECT_DIR / "OZP_1.zip",
         shapefile="OZP_1/obszar_zagrozenia_pow_rzeki_1.shp",

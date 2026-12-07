@@ -6,6 +6,7 @@ import pytest
 from shapely.geometry import Polygon
 
 from flood_risk.analysis import largest_rank_shifts
+from flood_risk.config import LARGER, SMALLER
 from flood_risk.data import describe_municipalities, exploration_report, repair_polygons
 from flood_risk.texts import conclusions
 
@@ -26,7 +27,7 @@ def test_repair_polygons_splits_bowtie_into_valid_polygons():
 def test_describe_municipalities_pads_teryt_and_detects_type(study_area):
     described = describe_municipalities(study_area.municipalities.assign(JPT_KOD_JE=["11", "22"]))
     assert described["teryt"].tolist() == ["0000011", "0000022"]
-    assert described["label"].tolist() == ["A (urban)", "B (rural)"]
+    assert described["label"].tolist() == ["A (gm. miejska)", "B (gm. wiejska)"]
     assert described["area_km2"].tolist() == pytest.approx([1.0, 2.0])
 
 
@@ -42,12 +43,12 @@ def test_exploration_report_finds_missing_values_and_invalid_geometries():
 
 def test_coverage_counts_overlapping_polygons_once(results):
     coverage = results.coverage.set_index("scenario")
-    ten = coverage.loc["10% (once in 10 years)"]
+    ten = coverage.loc[SMALLER.name]
     assert ten["polygon_sum_km2"] == pytest.approx(1.5)
     assert ten["extent_km2"] == pytest.approx(1.0)
     assert ten["overlap_excess_km2"] == pytest.approx(0.5)
     assert ten["share_of_area_pct"] == pytest.approx(100 / 3)
-    assert coverage.loc["1% (once in 100 years)", "ratio_to_smaller"] == pytest.approx(2.0)
+    assert coverage.loc[LARGER.name, "ratio_to_smaller"] == pytest.approx(2.0)
 
 
 def test_smaller_scenario_lies_within_larger(results):
@@ -104,7 +105,7 @@ def test_increase_by_municipality_matches_difference(results):
 
 
 def test_dissolve_reduces_geometries_and_keeps_area(results):
-    ten = results.dissolve.set_index(["scenario", "stage"]).loc["10% (once in 10 years)"]
+    ten = results.dissolve.set_index(["scenario", "stage"]).loc[SMALLER.name]
     assert ten.loc["1_clipped_records", "geometry_count"] == 2
     assert ten.loc["3_dissolved_whole", "geometry_count"] == 1
     assert ten.loc["3_dissolved_whole", "total_area_km2"] == pytest.approx(1.0)
@@ -114,5 +115,5 @@ def test_dissolve_reduces_geometries_and_keeps_area(results):
 def test_conclusions_describe_results(results):
     texts = conclusions(results)
     assert len(texts) == 3
-    assert "A (urban)" in texts[0]
+    assert "A (gm. miejska)" in texts[0]
     assert "1.00 km²" in texts[1]
